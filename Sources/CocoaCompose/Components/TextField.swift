@@ -92,7 +92,13 @@ public class TextField: NSStackView, NSTextFieldDelegate {
     // MARK: - Text field delegate
     
     public func control(_ control: NSControl, textShouldEndEditing fieldEditor: NSText) -> Bool {
-        return shouldEnd?(fieldEditor.string) ?? true
+        let shouldEnd = shouldEnd?(fieldEditor.string) ?? true
+
+        if !shouldEnd {
+            NSSound.beep()
+        }
+
+        return shouldEnd
     }
     
     public func controlTextDidChange(_ object: Notification) {

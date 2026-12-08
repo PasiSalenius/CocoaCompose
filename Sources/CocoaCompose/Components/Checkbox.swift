@@ -84,7 +84,10 @@ public class Checkbox: NSStackView {
 
             addArrangedSubview(button)
 
-            if orientation == .horizontal {
+            if views.isEmpty && orientation == .horizontal {
+                self.distribution = .fill
+                addArrangedSubview(.flexibleSpacer())
+            } else if orientation == .horizontal {
                 addArrangedSubviews(views)
             } else {
                 addIndentedViews(views, to: self)

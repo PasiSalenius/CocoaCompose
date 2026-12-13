@@ -42,8 +42,17 @@ public class PreferenceSection: NSStackView {
         switch orientation {
         case .vertical:
             itemAlignment = .leading
-            itemViews = views
-            
+            itemViews = views.map { view in
+                guard let checkbox = view as? Checkbox, checkbox.orientation == .horizontal else { return view }
+
+                let row = NSStackView(views: [checkbox, .flexibleSpacer()])
+                row.orientation = .horizontal
+                row.alignment = .firstBaseline
+                row.distribution = .fill
+                row.spacing = 0
+                return row
+            }
+
         case .horizontal:
             itemAlignment = callerProvidedAlignment ? alignment.horizontalStackAlignment : baselineAlignment
             

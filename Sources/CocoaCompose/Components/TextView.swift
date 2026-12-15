@@ -3,6 +3,7 @@ import Cocoa
 public class TextView: NSView, NSTextViewDelegate {
     private let scrollView: NSScrollView
     private let textView: NSTextView
+    private let placeholderLabel = PlaceholderLabel(labelWithString: "")
 
     public var onChange: ((String) -> Void)?
     
@@ -78,12 +79,24 @@ public class TextView: NSView, NSTextViewDelegate {
 
         addSubview(scrollView)
         scrollView.translatesAutoresizingMaskIntoConstraints = false
-        
+
+        placeholderLabel.font = font
+        placeholderLabel.textColor = .placeholderTextColor
+        placeholderLabel.lineBreakMode = .byTruncatingTail
+        placeholderLabel.isHidden = true
+        placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(placeholderLabel)
+
+        let lineFragmentPadding = textContainer.lineFragmentPadding
+
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor)
+            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            placeholderLabel.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor, constant: textView.textContainerInset.height),
+            placeholderLabel.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor, constant: textView.textContainerInset.width + lineFragmentPadding),
+            placeholderLabel.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.contentView.trailingAnchor, constant: -(textView.textContainerInset.width + lineFragmentPadding)),
         ])
     }
     
@@ -93,7 +106,17 @@ public class TextView: NSView, NSTextViewDelegate {
 
     public var text: String {
         get { textView.string }
-        set { textView.string = newValue }
+        set {
+            textView.string = newValue
+            updatePlaceholderVisibility()
+        }
+    }
+
+    public var placeholder: String? {
+        didSet {
+            placeholderLabel.stringValue = placeholder ?? ""
+            updatePlaceholderVisibility()
+        }
     }
     
     public var isEditable = true {
@@ -101,7 +124,10 @@ public class TextView: NSView, NSTextViewDelegate {
     }
 
     public var font: NSFont? = .monospacedSystemFont(ofSize: 11, weight: .regular) {
-        didSet { textView.font = font }
+        didSet {
+            textView.font = font
+            placeholderLabel.font = font
+        }
     }
 
     public var borderType: NSBorderType = .bezelBorder {
@@ -117,9 +143,20 @@ public class TextView: NSView, NSTextViewDelegate {
         }
     }
     
+    private func updatePlaceholderVisibility() {
+        placeholderLabel.isHidden = placeholder == nil || !textView.string.isEmpty
+    }
+
     // MARK: - Text view delegate
     
     public func textDidChange(_ notification: Notification) {
+        updatePlaceholderVisibility()
         onChange?(textView.string)
+    }
+}
+
+private final class PlaceholderLabel: NSTextField {
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
     }
 }

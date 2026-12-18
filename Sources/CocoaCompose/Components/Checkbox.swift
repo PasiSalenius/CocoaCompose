@@ -128,11 +128,23 @@ public class Checkbox: NSStackView {
             button.state == .on
         }
         set {
+            button.allowsMixedState = false
             button.state = newValue ? .on : .off
             associatedViews.forEach { $0.setSubviewControlsEnabled(newValue && isEnabled) }
         }
     }
-    
+
+    public var state: NSControl.StateValue {
+        get {
+            button.state
+        }
+        set {
+            button.allowsMixedState = newValue == .mixed
+            button.state = newValue
+            associatedViews.forEach { $0.setSubviewControlsEnabled(newValue == .on && isEnabled) }
+        }
+    }
+
     public var title: String {
         get { button.title }
         set { button.title = newValue }
@@ -151,6 +163,10 @@ public class Checkbox: NSStackView {
     // MARK: - Actions
     
     @objc func buttonAction(_ sender: NSButton) {
+        if sender.allowsMixedState {
+            sender.allowsMixedState = false
+            sender.state = .on
+        }
         associatedViews.forEach { $0.setSubviewControlsEnabled(sender.state == .on && isEnabled) }
         onChange?(sender.state == .on)
     }

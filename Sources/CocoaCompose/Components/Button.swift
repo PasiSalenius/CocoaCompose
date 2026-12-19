@@ -1,9 +1,14 @@
 import Cocoa
 
 public class Button: NSButton {
+    public enum Style {
+        case rounded
+        case glass
+    }
+
     public var onClick: (() -> Void)?
     
-    public init(title: String? = nil, attributedTitle: NSAttributedString? = nil, image: NSImage? = nil, symbolConfiguration: NSImage.SymbolConfiguration? = nil, controlSize: NSControl.ControlSize = .regular, keyEquivalent: String = "", onClick: (() -> Void)? = nil) {
+    public init(title: String? = nil, attributedTitle: NSAttributedString? = nil, image: NSImage? = nil, symbolConfiguration: NSImage.SymbolConfiguration? = nil, controlSize: NSControl.ControlSize = .regular, style: Style = .rounded, keyEquivalent: String = "", onClick: (() -> Void)? = nil) {
         self.onClick = onClick
 
         super.init(frame: .zero)
@@ -14,7 +19,17 @@ public class Button: NSButton {
             self.title = title ?? ""
         }
 
-        self.bezelStyle = .rounded
+        switch style {
+        case .rounded:
+            self.bezelStyle = .rounded
+        case .glass:
+            if #available(macOS 26.0, *) {
+                self.bezelStyle = .glass
+                self.borderShape = .capsule
+            } else {
+                self.bezelStyle = .rounded
+            }
+        }
         self.font = .systemFont(ofSize: NSFont.systemFontSize(for: controlSize))
         self.controlSize = controlSize
         self.image = image

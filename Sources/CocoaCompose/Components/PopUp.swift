@@ -14,7 +14,12 @@ public class PopUp: NSStackView {
     }
 
     public var onChange: ((Int, String) -> Void)?
-    
+
+    public enum Style {
+        case rounded
+        case glass
+    }
+
     public struct Item {
         var title: String
         var image: NSImage?
@@ -25,7 +30,7 @@ public class PopUp: NSStackView {
         }
     }
     
-    public init(items: [Item] = [], selectedIndex: Int = -1, trailingText: String? = nil, isTruncating: Bool = false, controlSize: NSControl.ControlSize = .regular, onChange: ((Int, String) -> Void)? = nil) {
+    public init(items: [Item] = [], selectedIndex: Int = -1, trailingText: String? = nil, isTruncating: Bool = false, controlSize: NSControl.ControlSize = .regular, style: Style = .rounded, onChange: ((Int, String) -> Void)? = nil) {
         self.items = items
         self.onChange = onChange
         
@@ -36,6 +41,17 @@ public class PopUp: NSStackView {
 
         button.font = .systemFont(ofSize: NSFont.systemFontSize(for: controlSize))
         button.controlSize = controlSize
+
+        switch style {
+        case .rounded:
+            break
+        case .glass:
+            if #available(macOS 26.0, *) {
+                button.bezelStyle = .glass
+                button.borderShape = .capsule
+            }
+        }
+
         button.target = self
         button.action = #selector(buttonAction)
         
